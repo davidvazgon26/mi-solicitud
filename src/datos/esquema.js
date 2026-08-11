@@ -23,6 +23,18 @@ export const ESTADOS_CIVILES = [
     "Soltero(a)", "Casado(a)", "Unión libre", "Divorciado(a)", "Viudo(a)"
 ];
 
+/* Entidades de nacimiento. Se usan para armar la CURP, así que los
+   nombres deben coincidir con los del catálogo de claves. */
+export const ENTIDADES = [
+    "Aguascalientes", "Baja California", "Baja California Sur", "Campeche",
+    "Chiapas", "Chihuahua", "Ciudad de México", "Coahuila", "Colima",
+    "Durango", "Estado de México", "Guanajuato", "Guerrero", "Hidalgo",
+    "Jalisco", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca",
+    "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa",
+    "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán",
+    "Zacatecas", "Nacido en el extranjero"
+];
+
 /* ---------- Constructores ---------- */
 
 function nuevoId() {
@@ -86,7 +98,8 @@ export function solicitudVacia() {
 
         personales: {
             nombre: "", apellidoPaterno: "", apellidoMaterno: "",
-            fechaNacimiento: "", lugarNacimiento: "", nacionalidad: "Mexicana",
+            fechaNacimiento: "", lugarNacimiento: "", estadoNacimiento: "",
+            nacionalidad: "Mexicana",
             estadoCivil: "", sexo: "",
             curp: "", rfc: "", nss: "",
             calle: "", numeroExterior: "", numeroInterior: "",

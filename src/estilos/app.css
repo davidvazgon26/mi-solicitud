@@ -319,11 +319,46 @@ kbd {
 .campo--medio    { flex: 1 1 calc(50% - .5rem); }
 .campo--tercio   { flex: 1 1 calc(33.333% - .6rem); }
 
+.campo__cabecera {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: .5rem;
+    min-height: 1.2rem;
+}
+
 .campo__etiqueta {
     font-size: .8rem;
     font-weight: 600;
     color: var(--text-soft);
 }
+
+.campo__accion {
+    font-family: inherit;
+    font-size: .72rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: none;
+    border: none;
+    border-bottom: 1px dashed currentColor;
+    padding: 0;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+.campo__accion:hover { border-bottom-style: solid; }
+
+/* Nota explicativa dentro de una sección. */
+.nota-seccion {
+    font-size: .82rem;
+    color: var(--text-soft);
+    background: var(--bg-alt);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: .6rem .85rem;
+    margin-bottom: 1rem;
+    max-width: 68ch;
+}
+.nota-seccion strong { color: var(--text); }
 
 .campo__control {
     font-family: inherit;

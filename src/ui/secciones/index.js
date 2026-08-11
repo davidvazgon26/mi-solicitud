@@ -6,7 +6,7 @@
    ============================================================ */
 
 import { texto, area, seleccion, casilla, fila, subtitulo } from "../campos.js";
-import { NIVELES_ESTUDIO, ESTADOS_CIVILES } from "../../datos/esquema.js";
+import { NIVELES_ESTUDIO, ESTADOS_CIVILES, ENTIDADES } from "../../datos/esquema.js";
 import { derivados } from "../../datos/esquema.js";
 import { esc } from "../../plantillas/ayudas.js";
 
@@ -29,10 +29,15 @@ function personales(d) {
         texto({ name: "personales.fechaNacimiento", etiqueta: "Fecha de nacimiento", tipo: "date",
                 valor: p.fechaNacimiento, autocomplete: "bday", ancho: "tercio",
                 ayuda: edad ? `${edad} años — se calcula sola, nunca se queda vieja` : "" }),
-        texto({ name: "personales.lugarNacimiento", etiqueta: "Lugar de nacimiento", valor: p.lugarNacimiento,
-                ancho: "tercio", placeholder: "Ciudad, Estado" }),
+        seleccion({ name: "personales.estadoNacimiento", etiqueta: "Estado de nacimiento",
+                    valor: p.estadoNacimiento, opciones: ENTIDADES, ancho: "tercio",
+                    ayuda: "Se usa para armar la CURP" }),
         texto({ name: "personales.nacionalidad", etiqueta: "Nacionalidad", valor: p.nacionalidad,
                 ancho: "tercio" })
+    )}
+    ${fila(
+        texto({ name: "personales.lugarNacimiento", etiqueta: "Ciudad de nacimiento",
+                valor: p.lugarNacimiento, ancho: "medio", placeholder: "Guadalajara" })
     )}
     ${fila(
         seleccion({ name: "personales.estadoCivil", etiqueta: "Estado civil", valor: p.estadoCivil,
@@ -42,12 +47,23 @@ function personales(d) {
     )}
 
     ${subtitulo("Claves oficiales")}
+    <p class="nota-seccion">
+        La CURP y el RFC se pueden armar a partir de tu nombre y fecha de nacimiento, pero
+        <strong>ninguno de los dos se puede calcular completo</strong>: el SAT y RENAPO asignan
+        los últimos caracteres. Úsalos como punto de partida y
+        <strong>corrígelos con tu documento</strong>.
+    </p>
     ${fila(
         texto({ name: "personales.curp", etiqueta: "CURP", valor: p.curp, maxlength: 18,
                 ancho: "tercio", filtro: "mayusculas", valida: "curp",
-                placeholder: "18 caracteres" }),
+                placeholder: "18 caracteres",
+                accion: "curp", accionTexto: "Armar",
+                accionAyuda: "Arma un borrador con tus datos. Verifícalo con tu documento." }),
         texto({ name: "personales.rfc", etiqueta: "RFC", valor: p.rfc, maxlength: 13,
-                ancho: "tercio", filtro: "mayusculas", valida: "rfc" }),
+                ancho: "tercio", filtro: "mayusculas", valida: "rfc",
+                placeholder: "13 caracteres",
+                accion: "rfc", accionTexto: "Armar",
+                accionAyuda: "Arma los primeros 10 caracteres. La homoclave la asigna el SAT." }),
         texto({ name: "personales.nss", etiqueta: "NSS", valor: p.nss, maxlength: 11,
                 inputmode: "numeric", filtro: "entero", valida: "nss",
                 ancho: "tercio", ayuda: "Número de Seguridad Social" })

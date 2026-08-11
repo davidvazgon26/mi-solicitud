@@ -12,6 +12,7 @@ import { debounce, leerPrefs, escribirPrefs } from "./datos/almacen.js";
 import { descargarRespaldo, leerArchivo, ErrorImportacion } from "./datos/portabilidad.js";
 import { SECCIONES } from "./ui/secciones/index.js";
 import { conectarFormulario, validarTodo } from "./ui/formulario.js";
+import { generarRFC, generarCURP } from "./datos/claves.js";
 import { obtenerPlantilla, avisosDeCobertura } from "./plantillas/registro.js";
 import { esc } from "./plantillas/ayudas.js";
 
@@ -236,9 +237,67 @@ function alternarTema() {
     escribirPrefs(prefs);
 }
 
+/* ---------- Armar CURP y RFC ---------- */
+
+/* Ninguna de las dos se puede calcular completa: el SAT asigna la
+   homoclave del RFC y RENAPO el dígito de homonimia de la CURP. Lo que
+   se genera es un punto de partida, y hay que decirlo cada vez —
+   presentarlo como definitivo llevaría a alguien a entregar una
+   solicitud con una clave inventada. */
+function armarClave(tipo) {
+    const p = datos.personales;
+    const generador = tipo === "rfc" ? generarRFC : generarCURP;
+    const resultado = generador(p);
+
+    const control = document.querySelector(`[name="personales.${tipo}"]`);
+    if (!control) return;
+
+    if (!resultado.clave) {
+        avisar(
+            `<strong>No se puede armar ${tipo.toUpperCase()} todavía.</strong> ${esc(resultado.motivo)}`,
+            "alerta", 7000
+        );
+        return;
+    }
+
+    /* Nunca sobrescribir en silencio: lo que ya está escrito puede
+       venir del documento oficial, que siempre gana. */
+    const actual = String(p[tipo] || "").trim();
+    if (actual && actual.toUpperCase() !== resultado.clave.toUpperCase()) {
+        const confirmado = confirm(
+            `Ya tienes escrito: ${actual}\n` +
+            `Lo armado con tus datos: ${resultado.clave}\n\n` +
+            `¿Reemplazar lo que tienes?\n\n` +
+            `Si lo copiaste de tu documento, mejor cancela: el documento manda.`
+        );
+        if (!confirmado) return;
+    }
+
+    control.value = resultado.clave;
+    datos.personales[tipo] = resultado.clave;
+    marcarEstado("Guardando…");
+    actualizarProgreso();
+    guardarDiferido();
+
+    control.focus();
+    control.setSelectionRange(resultado.clave.length, resultado.clave.length);
+
+    avisar(
+        `<strong>${tipo.toUpperCase()} armado: ${esc(resultado.clave)}</strong><br>` +
+        `${esc(resultado.motivo)} <strong>Compáralo con tu documento antes de imprimir.</strong>`,
+        "alerta", 12000
+    );
+}
+
 /* ---------- Acciones ---------- */
 
 function conectarAcciones() {
+    /* Delegación: los botones se recrean al repintar el formulario. */
+    $("#formulario").addEventListener("click", (evento) => {
+        const boton = evento.target.closest("[data-accion]");
+        if (boton) armarClave(boton.dataset.accion);
+    });
+
     $("#btn-imprimir").addEventListener("click", imprimir);
     $("#btn-tema").addEventListener("click", alternarTema);
 

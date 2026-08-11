@@ -57,9 +57,18 @@ export function texto(o) {
            </div>`
         : input;
 
+    /* Botón de acción junto a la etiqueta (p. ej. "Armar desde mis datos"). */
+    const accion = o.accion
+        ? `<button class="campo__accion" type="button" data-accion="${esc(o.accion)}"
+                   title="${esc(o.accionAyuda || "")}">${esc(o.accionTexto || "Generar")}</button>`
+        : "";
+
     return `
     <div class="${clases}">
-        <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+        <div class="campo__cabecera">
+            <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+            ${accion}
+        </div>
         ${control}
         ${o.ayuda ? `<small class="campo__ayuda">${esc(o.ayuda)}</small>` : ""}
         <small class="campo__mensaje" id="${id}-msg" role="status"></small>
