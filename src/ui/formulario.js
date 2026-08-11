@@ -9,6 +9,7 @@
    ============================================================ */
 
 import { empleoVacio, referenciaVacia, estudioVacio, NIVELES_ESTUDIO } from "../datos/esquema.js";
+import { aplicarFiltro, validadores, formateadores, mensajesFiltro } from "./validacion.js";
 
 /** Los niveles de estudio se direccionan por id, no por índice. */
 const ES_NIVEL = new Set(NIVELES_ESTUDIO.map(n => n.id));
@@ -63,15 +64,46 @@ export function aplicarCambio(datos, ruta, valor) {
 
 /** Extrae el valor de un control según su tipo. */
 export function valorDe(control) {
-    if (control.type === "checkbox") return control.checked;
+    return control.type === "checkbox" ? control.checked : control.value;
+}
 
-    let valor = control.value;
+/* ---------- Mensajes bajo el campo ---------- */
 
-    /* Normalizaciones que evitan que el usuario tenga que pensar en ellas. */
-    const transform = control.dataset.transform;
-    if (transform === "mayusculas") valor = valor.toUpperCase();
+function mensajeDe(control) {
+    const contenedor = control.closest(".campo");
+    return contenedor?.querySelector(".campo__mensaje") || null;
+}
 
-    return valor;
+function mostrarMensaje(control, texto, tipo) {
+    const el = mensajeDe(control);
+    if (!el) return;
+
+    el.textContent = texto || "";
+    el.className = "campo__mensaje" + (texto ? ` campo__mensaje--${tipo}` : "");
+    control.classList.toggle("campo__control--error", tipo === "error");
+
+    /* Los lectores de pantalla anuncian el error; un borde rojo solo
+       no comunica nada a quien no ve. */
+    if (tipo === "error") control.setAttribute("aria-invalid", "true");
+    else control.removeAttribute("aria-invalid");
+}
+
+function limpiarMensaje(control) {
+    mostrarMensaje(control, "", null);
+}
+
+/* Los avisos del filtro se borran solos: son un "eso no se puede
+   teclear aquí", no un error que haya que resolver. */
+const temporizadores = new WeakMap();
+
+function avisoTemporal(control, texto) {
+    mostrarMensaje(control, texto, "aviso");
+
+    clearTimeout(temporizadores.get(control));
+    temporizadores.set(control, setTimeout(() => {
+        const el = mensajeDe(control);
+        if (el?.classList.contains("campo__mensaje--aviso")) limpiarMensaje(control);
+    }, 2600));
 }
 
 /**
@@ -81,17 +113,55 @@ export function valorDe(control) {
  * @param {Function} alCambiar  callback tras cada cambio
  */
 export function conectarFormulario(form, datos, alCambiar) {
+
+    /* --- Al escribir: filtrar, guardar y avisar si se descartó algo --- */
     form.addEventListener("input", (evento) => {
         const control = evento.target;
         const ruta = control.name;
         if (!ruta) return;
 
+        const filtro = control.dataset.filtro;
+        if (filtro) {
+            const seDescarto = aplicarFiltro(control, filtro);
+            if (seDescarto) {
+                const mensaje = mensajesFiltro[filtro];
+                if (mensaje) avisoTemporal(control, mensaje);
+            }
+        }
+
+        /* Mientras corrige, quitar el error anterior: mantenerlo mientras
+           ya está arreglando el problema es ruido. */
+        const el = mensajeDe(control);
+        if (el?.classList.contains("campo__mensaje--error")) limpiarMensaje(control);
+
         aplicarCambio(datos, ruta, valorDe(control));
         alCambiar(ruta, control);
     });
 
-    /* `change` cubre los <select> y las casillas, que en algunos
-       navegadores no disparan `input` de forma consistente. */
+    /* --- Al salir del campo: validar y dar formato --- */
+    form.addEventListener("focusout", (evento) => {
+        const control = evento.target;
+        if (!control.name || control.type === "checkbox") return;
+
+        const nombreFormato = control.dataset.formatea;
+        if (nombreFormato && formateadores[nombreFormato]) {
+            const formateado = formateadores[nombreFormato](control.value);
+            if (formateado !== control.value) {
+                control.value = formateado;
+                aplicarCambio(datos, control.name, formateado);
+                alCambiar(control.name, control);
+            }
+        }
+
+        const nombreValidador = control.dataset.valida;
+        if (nombreValidador && validadores[nombreValidador]) {
+            const error = validadores[nombreValidador](control.value);
+            if (error) mostrarMensaje(control, error, "error");
+            else limpiarMensaje(control);
+        }
+    });
+
+    /* `change` cubre <select> y casillas, que no siempre disparan `input`. */
     form.addEventListener("change", (evento) => {
         const control = evento.target;
         if (!control.name) return;
@@ -100,18 +170,31 @@ export function conectarFormulario(form, datos, alCambiar) {
             alCambiar(control.name, control);
         }
     });
+}
 
-    /* Al escribir en mayúsculas hay que devolver el cursor a su sitio:
-       reasignar .value lo manda al final y hace imposible corregir en medio. */
-    form.addEventListener("input", (evento) => {
-        const control = evento.target;
-        if (control.dataset.transform !== "mayusculas") return;
+/**
+ * Valida todo el formulario de una vez. Se usa antes de imprimir,
+ * para no descubrir un teléfono a medias ya sobre el papel.
+ * @returns {Array<{control, mensaje, etiqueta}>}
+ */
+export function validarTodo(form) {
+    const errores = [];
 
-        const posicion = control.selectionStart;
-        const mayus = control.value.toUpperCase();
-        if (control.value !== mayus) {
-            control.value = mayus;
-            control.setSelectionRange(posicion, posicion);
+    form.querySelectorAll("[data-valida]").forEach(control => {
+        const validador = validadores[control.dataset.valida];
+        if (!validador) return;
+
+        const mensaje = validador(control.value);
+        if (mensaje) {
+            mostrarMensaje(control, mensaje, "error");
+            errores.push({
+                control,
+                mensaje,
+                etiqueta: control.closest(".campo")
+                    ?.querySelector(".campo__etiqueta")?.textContent || control.name
+            });
         }
     });
+
+    return errores;
 }

@@ -11,7 +11,7 @@ import { repositorio } from "./datos/repositorio.js";
 import { debounce, leerPrefs, escribirPrefs } from "./datos/almacen.js";
 import { descargarRespaldo, leerArchivo, ErrorImportacion } from "./datos/portabilidad.js";
 import { SECCIONES } from "./ui/secciones/index.js";
-import { conectarFormulario } from "./ui/formulario.js";
+import { conectarFormulario, validarTodo } from "./ui/formulario.js";
 import { obtenerPlantilla, avisosDeCobertura } from "./plantillas/registro.js";
 import { esc } from "./plantillas/ayudas.js";
 
@@ -141,6 +141,40 @@ function imprimir() {
         return;
     }
 
+    /* Revisar los campos ANTES de imprimir: descubrir un teléfono
+       incompleto ya sobre el papel es tarde. No bloquea —es un borrador
+       del usuario, no un trámite— pero sí avisa. */
+    const errores = validarTodo($("#formulario"));
+    if (errores.length) {
+        const lista = errores.slice(0, 4).map(x => esc(x.etiqueta)).join(", ");
+        const resto = errores.length > 4 ? ` y ${errores.length - 4} más` : "";
+
+        const aviso = avisar(
+            `<strong>Revisa ${errores.length === 1 ? "este campo" : "estos campos"}:</strong> ` +
+            `${lista}${resto}. ` +
+            `<button class="boton" type="button" id="btn-ir-error">Ver</button> ` +
+            `<button class="boton" type="button" id="btn-imprimir-igual">Imprimir así</button>`,
+            "alerta"
+        );
+
+        aviso.querySelector("#btn-ir-error")?.addEventListener("click", () => {
+            errores[0].control.scrollIntoView({ block: "center", behavior: "smooth" });
+            errores[0].control.focus();
+            aviso.remove();
+        });
+
+        aviso.querySelector("#btn-imprimir-igual")?.addEventListener("click", () => {
+            aviso.remove();
+            imprimirAhora(plantilla);
+        });
+
+        return;
+    }
+
+    imprimirAhora(plantilla);
+}
+
+function imprimirAhora(plantilla) {
     /* Avisar de lo que el formato no va a imprimir, ANTES de imprimirlo. */
     const avisos = avisosDeCobertura(plantilla, datos);
     avisos.forEach(a => avisar(esc(a.mensaje), "alerta", 9000));

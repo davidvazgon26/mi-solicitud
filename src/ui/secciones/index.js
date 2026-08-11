@@ -44,11 +44,13 @@ function personales(d) {
     ${subtitulo("Claves oficiales")}
     ${fila(
         texto({ name: "personales.curp", etiqueta: "CURP", valor: p.curp, maxlength: 18,
-                ancho: "tercio", transform: "mayusculas", placeholder: "18 caracteres" }),
+                ancho: "tercio", filtro: "mayusculas", valida: "curp",
+                placeholder: "18 caracteres" }),
         texto({ name: "personales.rfc", etiqueta: "RFC", valor: p.rfc, maxlength: 13,
-                ancho: "tercio", transform: "mayusculas" }),
+                ancho: "tercio", filtro: "mayusculas", valida: "rfc" }),
         texto({ name: "personales.nss", etiqueta: "NSS", valor: p.nss, maxlength: 11,
-                inputmode: "numeric", ancho: "tercio", ayuda: "Número de Seguridad Social" })
+                inputmode: "numeric", filtro: "entero", valida: "nss",
+                ancho: "tercio", ayuda: "Número de Seguridad Social" })
     )}
 
     ${subtitulo("Domicilio")}
@@ -64,7 +66,8 @@ function personales(d) {
         texto({ name: "personales.colonia", etiqueta: "Colonia", valor: p.colonia,
                 autocomplete: "address-level3", ancho: "medio" }),
         texto({ name: "personales.codigoPostal", etiqueta: "Código postal", valor: p.codigoPostal,
-                inputmode: "numeric", maxlength: 5, autocomplete: "postal-code", ancho: "tercio" })
+                inputmode: "numeric", maxlength: 5, autocomplete: "postal-code", ancho: "tercio",
+                filtro: "entero", valida: "codigoPostal" })
     )}
     ${fila(
         texto({ name: "personales.municipio", etiqueta: "Municipio o alcaldía", valor: p.municipio,
@@ -76,11 +79,13 @@ function personales(d) {
     ${subtitulo("Contacto")}
     ${fila(
         texto({ name: "personales.telefono", etiqueta: "Teléfono de casa", tipo: "tel", valor: p.telefono,
-                inputmode: "tel", autocomplete: "home tel", ancho: "tercio" }),
+                inputmode: "tel", autocomplete: "home tel", ancho: "tercio",
+                filtro: "telefono", valida: "telefono", placeholder: "55 1234 5678" }),
         texto({ name: "personales.celular", etiqueta: "Celular", tipo: "tel", valor: p.celular,
-                inputmode: "tel", autocomplete: "mobile tel", ancho: "tercio" }),
+                inputmode: "tel", autocomplete: "mobile tel", ancho: "tercio",
+                filtro: "telefono", valida: "telefono", placeholder: "55 1234 5678" }),
         texto({ name: "personales.correo", etiqueta: "Correo electrónico", tipo: "email", valor: p.correo,
-                inputmode: "email", autocomplete: "email", ancho: "tercio" })
+                inputmode: "email", autocomplete: "email", ancho: "tercio", valida: "correo" })
     )}
     ${fila(
         texto({ name: "personales.linkedin", etiqueta: "LinkedIn", valor: p.linkedin,
@@ -199,14 +204,16 @@ function empleos(d) {
             ${fila(
                 texto({ name: `${base}.puesto`, etiqueta: "Puesto", valor: x.puesto, ancho: "medio" }),
                 texto({ name: `${base}.telefono`, etiqueta: "Teléfono", tipo: "tel", valor: x.telefono,
-                        inputmode: "tel", ancho: "medio" })
+                        inputmode: "tel", ancho: "medio",
+                        filtro: "telefono", valida: "telefono", placeholder: "55 1234 5678" })
             )}
             ${fila(
                 texto({ name: `${base}.desde`, etiqueta: "De", tipo: "month", valor: x.desde, ancho: "tercio" }),
                 texto({ name: `${base}.hasta`, etiqueta: "A", tipo: "month", valor: x.hasta, ancho: "tercio",
                         ayuda: "Vacío si sigue ahí" }),
                 texto({ name: `${base}.sueldoFinal`, etiqueta: "Último sueldo", valor: x.sueldoFinal,
-                        inputmode: "decimal", ancho: "tercio" })
+                        inputmode: "decimal", ancho: "tercio", prefijo: "$",
+                        filtro: "importe", valida: "importe", formatea: "importe" })
             )}
             ${fila(
                 texto({ name: `${base}.jefeNombre`, etiqueta: "Jefe directo", valor: x.jefeNombre,
@@ -252,13 +259,15 @@ function referencias(d) {
             ${fila(
                 texto({ name: `${base}.nombre`, etiqueta: "Nombre completo", valor: x.nombre, ancho: "medio" }),
                 texto({ name: `${base}.telefono`, etiqueta: "Teléfono", tipo: "tel", valor: x.telefono,
-                        inputmode: "tel", ancho: "medio" })
+                        inputmode: "tel", ancho: "medio",
+                        filtro: "telefono", valida: "telefono", placeholder: "55 1234 5678" })
             )}
             ${fila(
                 texto({ name: `${base}.ocupacion`, etiqueta: "Ocupación", valor: x.ocupacion, ancho: "tercio" }),
                 texto({ name: `${base}.empresa`, etiqueta: "Dónde trabaja", valor: x.empresa, ancho: "tercio" }),
                 texto({ name: `${base}.aniosConocerlo`, etiqueta: "Años de conocerlo",
-                        valor: x.aniosConocerlo, inputmode: "numeric", ancho: "tercio" })
+                        valor: x.aniosConocerlo, inputmode: "numeric", ancho: "tercio",
+                        maxlength: 2, filtro: "entero", valida: "anios", placeholder: "5" })
             )}
         </div>`;
     }).join("");
@@ -273,7 +282,9 @@ function generales(d) {
         texto({ name: "generales.puestoSolicitado", etiqueta: "Puesto que solicita",
                 valor: g.puestoSolicitado, ancho: "medio" }),
         texto({ name: "generales.sueldoDeseado", etiqueta: "Sueldo deseado", valor: g.sueldoDeseado,
-                inputmode: "decimal", ancho: "medio" })
+                inputmode: "decimal", ancho: "medio", prefijo: "$",
+                filtro: "importe", valida: "importe", formatea: "importe",
+                ayuda: "Mensual, en pesos" })
     )}
     ${fila(
         texto({ name: "generales.fechaDisponible", etiqueta: "Disponible a partir de", tipo: "date",
@@ -297,7 +308,8 @@ function generales(d) {
     )}
     ${fila(
         texto({ name: "generales.personasDependientes", etiqueta: "Personas que dependen de mí",
-                valor: g.personasDependientes, inputmode: "numeric", ancho: "medio" }),
+                valor: g.personasDependientes, inputmode: "numeric", ancho: "medio",
+                maxlength: 2, filtro: "entero" }),
         texto({ name: "generales.comoSeEntero", etiqueta: "¿Cómo se enteró de la vacante?",
                 valor: g.comoSeEntero, ancho: "medio" })
     )}`;

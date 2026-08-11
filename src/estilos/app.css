@@ -349,6 +349,57 @@ kbd {
     line-height: 1.35;
 }
 
+/* ---------- Prefijo dentro del control ---------- */
+
+.campo__envoltorio { position: relative; display: flex; align-items: center; }
+
+.campo__prefijo {
+    position: absolute;
+    left: .65rem;
+    font-size: .92rem;
+    font-weight: 600;
+    color: var(--text-soft);
+    pointer-events: none;   /* el clic debe llegar al input, no al símbolo */
+}
+
+.campo__control--con-prefijo { padding-left: 1.6rem; }
+
+/* ---------- Validación ---------- */
+
+.campo__control--error {
+    border-color: #b42318;
+}
+.campo__control--error:focus {
+    border-color: #b42318;
+    box-shadow: 0 0 0 3px rgba(180, 35, 24, .15);
+}
+
+.campo__mensaje {
+    font-size: .74rem;
+    line-height: 1.35;
+    /* Sin altura reservada: un hueco permanente bajo 120 campos
+       estiraría el formulario sin motivo. */
+}
+.campo__mensaje:empty { display: none; }
+
+.campo__mensaje--error {
+    color: #b42318;
+    font-weight: 500;
+}
+
+/* El aviso del filtro es informativo, no un error: quien teclea una
+   letra en el teléfono no se equivocó, solo no sabía la regla. */
+.campo__mensaje--aviso {
+    color: var(--alerta);
+}
+
+@media (prefers-color-scheme: dark) {
+    .campo__mensaje--error { color: #ff7b72; }
+    .campo__control--error { border-color: #ff7b72; }
+}
+:root[data-theme="dark"] .campo__mensaje--error { color: #ff7b72; }
+:root[data-theme="dark"] .campo__control--error { border-color: #ff7b72; }
+
 .campo--casilla {
     flex-direction: row;
     align-items: center;

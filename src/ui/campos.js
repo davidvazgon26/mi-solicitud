@@ -16,7 +16,7 @@ const nuevoIdCampo = () => `c${++contador}`;
  * @param {object} o
  * @param {string} o.name       ruta en los datos
  * @param {string} o.etiqueta
- * @param {string} [o.tipo]     text | email | tel | date | month | number
+ * @param {string} [o.tipo]     text | email | tel | date | month
  * @param {string} [o.valor]
  * @param {string} [o.ayuda]    texto pequeño bajo el campo
  * @param {string} [o.ancho]    "completo" | "medio" | "tercio"
@@ -24,16 +24,18 @@ const nuevoIdCampo = () => `c${++contador}`;
  * @param {string} [o.autocomplete]
  * @param {number} [o.maxlength]
  * @param {string} [o.placeholder]
+ * @param {string} [o.filtro]     descarta caracteres al escribir: telefono|importe|entero|mayusculas
+ * @param {string} [o.valida]     comprueba al salir del campo: ver validacion.js
+ * @param {string} [o.formatea]   reformatea al salir del campo
+ * @param {string} [o.prefijo]    símbolo dentro del control (p. ej. "$")
  */
 export function texto(o) {
     const id = nuevoIdCampo();
     const clases = `campo campo--${o.ancho || "medio"}`;
 
-    return `
-    <div class="${clases}">
-        <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+    const input = `
         <input
-            class="campo__control"
+            class="campo__control${o.prefijo ? " campo__control--con-prefijo" : ""}"
             id="${id}"
             type="${o.tipo || "text"}"
             name="${esc(o.name)}"
@@ -42,9 +44,25 @@ export function texto(o) {
             ${o.autocomplete ? `autocomplete="${o.autocomplete}"` : ""}
             ${o.maxlength ? `maxlength="${o.maxlength}"` : ""}
             ${o.placeholder ? `placeholder="${esc(o.placeholder)}"` : ""}
-            ${o.transform ? `data-transform="${o.transform}"` : ""}
-        >
+            ${o.filtro ? `data-filtro="${o.filtro}"` : ""}
+            ${o.valida ? `data-valida="${o.valida}"` : ""}
+            ${o.formatea ? `data-formatea="${o.formatea}"` : ""}
+            aria-describedby="${id}-msg"
+        >`;
+
+    const control = o.prefijo
+        ? `<div class="campo__envoltorio">
+               <span class="campo__prefijo" aria-hidden="true">${esc(o.prefijo)}</span>
+               ${input}
+           </div>`
+        : input;
+
+    return `
+    <div class="${clases}">
+        <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+        ${control}
         ${o.ayuda ? `<small class="campo__ayuda">${esc(o.ayuda)}</small>` : ""}
+        <small class="campo__mensaje" id="${id}-msg" role="status"></small>
     </div>`;
 }
 
