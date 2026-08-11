@@ -1,0 +1,48 @@
+# Mi Solicitud
+
+> Aplicación web gratuita para llenar una solicitud de empleo una sola vez,
+> guardarla en el navegador e imprimirla en varios formatos cuantas veces
+> haga falta. Pensada para México, en español.
+
+Los datos se guardan **únicamente en el navegador del usuario** (localStorage).
+No hay servidor, ni base de datos, ni cuentas, ni analítica: nada se transmite
+a ninguna parte. La aplicación funciona sin conexión a internet.
+
+## Qué problema resuelve
+
+En México es común que se pida una solicitud de empleo en formato de papelería,
+que se compra en blocks y se llena a mano. Quien busca trabajo termina
+escribiendo los mismos datos una y otra vez, y los pierde entre una solicitud y
+la siguiente. Esta aplicación permite capturarlos una vez y reimprimirlos.
+
+## Cómo funciona
+
+1. Se llena el formulario (datos personales, escolaridad, experiencia laboral,
+   referencias y datos generales). Ningún campo es obligatorio.
+2. Los datos se guardan solos en el navegador conforme se escriben.
+3. Se imprime con el formato elegido, o se guarda como PDF desde el diálogo de
+   impresión del navegador.
+4. Se puede descargar un archivo de respaldo (.json) para conservar los datos o
+   llevarlos a otro equipo.
+
+## Formatos de impresión
+
+- **Moderno**: diseño propio, sin límite de empleos ni referencias.
+
+## Características
+
+- Gratuita, sin registro y sin cuentas
+- Los datos nunca salen del navegador
+- Funciona sin conexión
+- Respaldo y restauración en archivo
+- Tamaño carta, lista para imprimir
+
+## Enlaces
+
+- Aplicación: https://mi-solicitud.vercel.app/
+- Código fuente: https://github.com/davidvazgon26/mi-solicitud
+
+## Nota
+
+Es un proyecto personal de código abierto. No está asociado a ninguna marca de
+papelería ni a ningún fabricante de formatos impresos.

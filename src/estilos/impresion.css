@@ -1,0 +1,125 @@
+/* ============================================================
+   Impresión — la pieza crítica de la aplicación.
+
+   Objetivo: que lo que sale de la impresora sea exactamente lo que se
+   ve en la vista previa, en tamaño carta y sin sorpresas.
+   ============================================================ */
+
+/* 🔑 margin: 0 es lo que hace que Chrome y Edge NO impriman su
+   encabezado (título y URL) ni su pie (fecha y número de página).
+   El margen tipográfico real lo pone .hoja con su padding, así lo
+   controlamos nosotros y no el navegador.
+
+   ⚠️ Firefox puede seguir imprimiéndolos: depende de que el usuario
+   desmarque "Encabezados y pies de página" en su diálogo. No hay forma
+   de forzarlo desde CSS — por eso la app lo avisa antes de imprimir. */
+@page {
+    size: letter;
+    margin: 0;
+}
+
+/* ---------- La hoja ----------
+   Unidad física del documento. Las pulgadas son deliberadas: el papel
+   se mide en pulgadas, no en píxeles. */
+
+.hoja {
+    width: 8.5in;
+    min-height: 11in;
+    padding: 0.55in 0.6in;
+    box-sizing: border-box;
+    background: #fff;
+    color: #111;
+
+    /* Fuentes con serifa para el documento impreso, aunque la interfaz
+       use sans: en papel se lee mejor y se ve más formal. Todas son de
+       sistema — cargar una fuente externa mandaría la IP del usuario a
+       un tercero y rompería la promesa de privacidad. */
+    font-family: "Georgia", "Cambria", "Times New Roman", serif;
+    font-size: 10pt;
+    line-height: 1.4;
+}
+
+/* Altura fija para formatos de rejilla, que sí dependen de que cada
+   hoja mida exactamente una página. */
+.hoja:not(.hoja--fluida) {
+    height: 11in;
+    overflow: hidden;
+}
+
+/* Formatos que crecen (como "Moderno"): el navegador reparte el
+   contenido en las páginas que hagan falta. */
+.hoja--fluida {
+    height: auto;
+}
+
+/* ---------- Vista previa en pantalla ---------- */
+
+@media screen {
+    .previsualizacion {
+        background: var(--bg-alt);
+        padding: 1.5rem;
+        overflow-x: auto;
+    }
+
+    .hoja {
+        margin: 0 auto 1.5rem;
+        box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 8px 24px rgba(0, 0, 0, .10);
+        border-radius: 2px;
+    }
+
+    /* La hoja mantiene sus 8.5in reales y se reduce con transform:
+       así la vista previa no es una aproximación, es el mismo layout
+       a escala. La variable la ajusta navegacion.js según el ancho. */
+    .previsualizacion__escala {
+        transform: scale(var(--escala-hoja, 1));
+        transform-origin: top center;
+        transition: transform .15s ease;
+    }
+}
+
+/* ---------- Al imprimir ---------- */
+
+@media print {
+    /* Fuera todo lo que no sea el documento. */
+    body > *:not(.area-impresion) { display: none !important; }
+
+    .area-impresion,
+    .previsualizacion,
+    .previsualizacion__escala {
+        display: block !important;
+        position: static !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: none !important;
+        overflow: visible !important;
+        transform: none !important;   /* la escala es solo para pantalla */
+        box-shadow: none !important;
+    }
+
+    .hoja {
+        margin: 0 !important;
+        box-shadow: none !important;
+        border-radius: 0 !important;
+        break-after: page;
+        page-break-after: always;
+    }
+    .hoja:last-child {
+        break-after: auto;
+        page-break-after: auto;
+    }
+
+    /* Sin esto, los fondos y bordes de las tablas desaparecen: los
+       navegadores los omiten por defecto para ahorrar tinta. */
+    *, *::before, *::after {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+    }
+
+    /* Reglas generales anti-corte. Cada plantilla añade las suyas. */
+    tr, .campo, .empleo, .bloque-referencia { break-inside: avoid; }
+    h1, h2, h3 { break-after: avoid; }
+
+    /* Nada de subrayados ni URLs impresas entre paréntesis. */
+    a { text-decoration: none !important; color: inherit !important; }
+    a[href]::after { content: none !important; }
+}

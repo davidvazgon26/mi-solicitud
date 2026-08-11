@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.vercel/
+
+# Nunca versionar datos reales de nadie: si se genera un respaldo
+# mientras se prueba, que no acabe en el repositorio.
+*.json.bak
+respaldo-*.json
+solicitud-*.json
+
+.DS_Store
+Thumbs.db
+*.local
+.env
+.env.*

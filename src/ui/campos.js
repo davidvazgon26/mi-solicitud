@@ -1,0 +1,108 @@
+/* ============================================================
+   Constructores de campos del formulario.
+
+   Devuelven cadenas de HTML. El atributo `name` es la RUTA dentro del
+   objeto de datos ("personales.curp", "empleos.0.puesto"): con eso un
+   único manejador sabe dónde escribir cada valor, sin registrar un
+   listener por campo.
+   ============================================================ */
+
+import { esc } from "../plantillas/ayudas.js";
+
+let contador = 0;
+const nuevoIdCampo = () => `c${++contador}`;
+
+/**
+ * @param {object} o
+ * @param {string} o.name       ruta en los datos
+ * @param {string} o.etiqueta
+ * @param {string} [o.tipo]     text | email | tel | date | month | number
+ * @param {string} [o.valor]
+ * @param {string} [o.ayuda]    texto pequeño bajo el campo
+ * @param {string} [o.ancho]    "completo" | "medio" | "tercio"
+ * @param {string} [o.inputmode]
+ * @param {string} [o.autocomplete]
+ * @param {number} [o.maxlength]
+ * @param {string} [o.placeholder]
+ */
+export function texto(o) {
+    const id = nuevoIdCampo();
+    const clases = `campo campo--${o.ancho || "medio"}`;
+
+    return `
+    <div class="${clases}">
+        <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+        <input
+            class="campo__control"
+            id="${id}"
+            type="${o.tipo || "text"}"
+            name="${esc(o.name)}"
+            value="${esc(o.valor ?? "")}"
+            ${o.inputmode ? `inputmode="${o.inputmode}"` : ""}
+            ${o.autocomplete ? `autocomplete="${o.autocomplete}"` : ""}
+            ${o.maxlength ? `maxlength="${o.maxlength}"` : ""}
+            ${o.placeholder ? `placeholder="${esc(o.placeholder)}"` : ""}
+            ${o.transform ? `data-transform="${o.transform}"` : ""}
+        >
+        ${o.ayuda ? `<small class="campo__ayuda">${esc(o.ayuda)}</small>` : ""}
+    </div>`;
+}
+
+export function area(o) {
+    const id = nuevoIdCampo();
+    return `
+    <div class="campo campo--${o.ancho || "completo"}">
+        <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+        <textarea
+            class="campo__control campo__control--area"
+            id="${id}"
+            name="${esc(o.name)}"
+            rows="${o.filas || 2}"
+            ${o.placeholder ? `placeholder="${esc(o.placeholder)}"` : ""}
+        >${esc(o.valor ?? "")}</textarea>
+        ${o.ayuda ? `<small class="campo__ayuda">${esc(o.ayuda)}</small>` : ""}
+    </div>`;
+}
+
+export function seleccion(o) {
+    const id = nuevoIdCampo();
+    const opciones = (o.opciones || []).map(op => {
+        const valor = typeof op === "string" ? op : op.id;
+        const texto = typeof op === "string" ? op : op.nombre;
+        const sel = String(o.valor) === String(valor) ? " selected" : "";
+        return `<option value="${esc(valor)}"${sel}>${esc(texto)}</option>`;
+    }).join("");
+
+    return `
+    <div class="campo campo--${o.ancho || "medio"}">
+        <label class="campo__etiqueta" for="${id}">${esc(o.etiqueta)}</label>
+        <select class="campo__control" id="${id}" name="${esc(o.name)}">
+            <option value="">— Elegir —</option>
+            ${opciones}
+        </select>
+        ${o.ayuda ? `<small class="campo__ayuda">${esc(o.ayuda)}</small>` : ""}
+    </div>`;
+}
+
+export function casilla(o) {
+    const id = nuevoIdCampo();
+    return `
+    <div class="campo campo--${o.ancho || "medio"} campo--casilla">
+        <input
+            class="campo__casilla"
+            id="${id}"
+            type="checkbox"
+            name="${esc(o.name)}"
+            ${o.valor ? "checked" : ""}
+        >
+        <label class="campo__etiqueta campo__etiqueta--casilla" for="${id}">${esc(o.etiqueta)}</label>
+    </div>`;
+}
+
+/** Fila de campos. Los hijos deciden su ancho. */
+export const fila = (...campos) =>
+    `<div class="fila">${campos.filter(Boolean).join("")}</div>`;
+
+/** Subtítulo dentro de una sección. */
+export const subtitulo = (texto) =>
+    `<h3 class="subtitulo">${esc(texto)}</h3>`;

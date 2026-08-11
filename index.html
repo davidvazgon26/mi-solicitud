@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Mi Solicitud — Llena tu solicitud de empleo una vez e imprímela cuantas quieras</title>
+    <meta name="description"
+        content="Llena tu solicitud de empleo una sola vez, guárdala en tu navegador e imprímela las veces que necesites. Gratis, sin registro y sin que tus datos salgan de tu equipo.">
+    <link rel="canonical" href="https://mi-solicitud.vercel.app/">
+
+    <!-- Cómo se ve al compartirse por WhatsApp, que es por donde va a circular -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:title" content="Mi Solicitud — Solicitud de empleo para llenar e imprimir">
+    <meta property="og:description"
+        content="Llena tu solicitud de empleo una vez, guárdala e imprímela cuantas veces quieras. Gratis y sin registro.">
+    <meta property="og:url" content="https://mi-solicitud.vercel.app/">
+    <meta name="twitter:card" content="summary_large_image">
+
+    <!-- Aplica el tema guardado antes de pintar, para que no haya
+         destello blanco al recargar en oscuro. -->
+    <script>
+        (function () {
+            try {
+                var t = localStorage.getItem("solemp:v1:tema");
+                if (t) document.documentElement.setAttribute("data-theme", t);
+            } catch (e) { }
+        })();
+    </script>
+
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Mi Solicitud",
+        "url": "https://mi-solicitud.vercel.app/",
+        "description": "Llena tu solicitud de empleo una sola vez, guárdala en tu navegador e imprímela las veces que necesites.",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Cualquiera con navegador web",
+        "inLanguage": "es-MX",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "MXN" },
+        "featureList": [
+            "Los datos se guardan solo en tu navegador",
+            "Imprime cuantas veces quieras",
+            "Respaldo y restauración en archivo",
+            "Sin registro ni cuentas"
+        ]
+    }
+    </script>
+</head>
+
+<body>
+    <a href="#principal" class="skip-link">Saltar al contenido</a>
+
+    <!-- ============ Cabecera ============ -->
+    <header class="cabecera">
+        <div class="cabecera__interior">
+            <div class="cabecera__marca">
+                <span class="cabecera__logo">MS</span>
+                <div>
+                    <h1 class="cabecera__titulo">Mi Solicitud</h1>
+                    <p class="cabecera__privacidad" title="No hay servidor: nada se envía a ninguna parte">
+                        🔒 Tus datos nunca salen de este navegador
+                    </p>
+                </div>
+            </div>
+
+            <div class="cabecera__acciones">
+                <span class="estado-guardado" id="estado-guardado" aria-live="polite"></span>
+                <button class="boton" type="button" id="btn-respaldo" title="Descargar una copia de tus datos">
+                    Respaldar
+                </button>
+                <button class="boton" type="button" id="btn-restaurar" title="Cargar un respaldo">
+                    Restaurar
+                </button>
+                <button class="boton boton--primario" type="button" id="btn-imprimir">
+                    Imprimir
+                </button>
+                <button class="boton boton--icono" type="button" id="btn-tema" aria-label="Cambiar tema">
+                    <svg class="icono-luna" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                    </svg>
+                    <svg class="icono-sol" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Input oculto para restaurar respaldos -->
+    <input type="file" id="archivo-respaldo" accept="application/json,.json" hidden>
+
+    <div class="avisos" id="avisos" aria-live="polite"></div>
+
+    <main id="principal" class="disposicion">
+
+        <!-- ============ Navegación lateral ============ -->
+        <nav class="lateral" aria-label="Secciones de la solicitud">
+            <ol class="lateral__lista" id="lateral-lista"></ol>
+
+            <div class="lateral__progreso">
+                <div class="barra" role="progressbar" aria-valuemin="0" aria-valuemax="100" id="barra-progreso">
+                    <div class="barra__relleno" id="barra-relleno"></div>
+                </div>
+                <p class="lateral__texto" id="texto-progreso">Sin empezar</p>
+            </div>
+        </nav>
+
+        <!-- ============ Formulario ============ -->
+        <div class="contenido">
+            <div class="intro" id="intro">
+                <h2 class="intro__titulo">Llénala una vez. Imprímela siempre.</h2>
+                <p class="intro__texto">
+                    Captura tus datos una sola vez y guárdalos en este navegador. Cuando necesites
+                    entregar una solicitud, la imprimes y ya — sin volver a escribir nada a mano.
+                </p>
+                <p class="intro__texto intro__texto--nota">
+                    <strong>Nada de lo que escribas se envía a ningún servidor.</strong> Esta página no
+                    tiene backend ni base de datos. Si quieres comprobarlo: abre las herramientas de
+                    desarrollo con <kbd>F12</kbd>, ve a la pestaña <em>Red</em> y llena el formulario —
+                    no verás ninguna petición con tus datos. Puedes incluso desconectarte de internet
+                    y seguirá funcionando.
+                </p>
+            </div>
+
+            <form class="formulario" id="formulario" autocomplete="on"></form>
+
+            <div class="pie-formulario">
+                <p class="pie-formulario__nota">
+                    Ningún campo es obligatorio: esto es un borrador tuyo, no un trámite.
+                    Lo que dejes vacío simplemente se imprime en blanco.
+                </p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ============ Vista previa / área de impresión ============ -->
+    <div class="area-impresion" id="area-impresion" hidden>
+        <div class="previsualizacion">
+            <div class="previsualizacion__escala" id="previsualizacion"></div>
+        </div>
+    </div>
+
+    <footer class="pie">
+        <div class="pie__interior">
+            <p>Mi Solicitud — herramienta gratuita y sin registro.</p>
+            <p class="pie__nota">
+                Formato propio. No está asociado a ninguna marca de papelería.
+            </p>
+        </div>
+    </footer>
+
+    <script type="module" src="/src/main.js"></script>
+</body>
+
+</html>
